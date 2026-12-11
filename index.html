@@ -152,25 +152,6 @@ header{position:relative}
 .updates-backdrop{position:fixed;inset:0;z-index:29;background:#0008}
 @media(max-width:760px){header{padding-right:16px}.updates-control{position:absolute;right:16px;top:17px}.updates-bell{width:42px;height:42px}.brand{padding-right:52px}.updates-panel{top:8px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}}
 
-
-/* Gerador de paleta personalizada — v1.3.0 */
-.custom-palette-panel{margin-top:22px}
-.custom-palette-intro{color:var(--muted);line-height:1.6;margin:7px 0 20px}
-.custom-palette-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.custom-palette-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
-.custom-palette-swatch{height:112px;position:relative}
-.custom-palette-card-body{padding:12px}
-.custom-palette-card h3{font-size:14px;margin:0 0 9px}
-.custom-palette-hex{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px;font-size:13px;text-transform:uppercase}
-.custom-palette-card-actions{display:flex;gap:7px;margin-top:8px}
-.custom-palette-card-actions button{flex:1;padding:7px 5px;font-size:12px}
-.custom-palette-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
-.custom-palette-controls input[type=color]{width:48px;height:42px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer}
-.custom-palette-controls button{min-height:40px}
-.custom-palette-note{font-size:12px;color:var(--muted);margin-top:10px}
-@media(max-width:850px){.custom-palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:440px){.custom-palette-grid{grid-template-columns:1fr 1fr}.custom-palette-swatch{height:86px}.custom-palette-card-body{padding:9px}}
-
 </style>
 </head>
 <body>
@@ -286,23 +267,6 @@ header{position:relative}
       <button id="copyCssBtn">▢ &nbsp;Copiar como CSS</button>
     </div>
   </section>
-
-  <section class="panel custom-palette-panel" id="customPalettePanel" aria-labelledby="customPaletteTitle">
-    <h2 id="customPaletteTitle">Gerador de paleta personalizada</h2>
-    <p class="custom-palette-intro">Escolha uma cor principal e gere automaticamente cinco cores relacionadas. Edite qualquer HEX para recalcular toda a composição a partir da nova cor principal.</p>
-    <div class="custom-palette-controls">
-      <label for="customPalettePicker">Cor principal</label>
-      <input id="customPalettePicker" type="color" value="#8057f5" aria-label="Escolher cor principal">
-      <button type="button" id="customPaletteRandom">↻ Cor aleatória</button>
-      <button type="button" id="customPaletteCopyAll">▢ Copiar todos os HEX</button>
-      <button type="button" id="customPaletteCopyCss">▢ Copiar como CSS</button>
-    </div>
-    <div class="custom-palette-grid" id="customPaletteGrid">
-      <article class="custom-palette-card"><div class="custom-palette-swatch" style="background:#8057f5"></div><div class="custom-palette-card-body"><h3>Principal</h3><input class="custom-palette-hex" value="#8057F5" aria-label="HEX da cor principal"><div class="custom-palette-card-actions"><button type="button">Copiar HEX</button></div></div></article>
-    </div>
-    <p class="custom-palette-note">Fórmula: claro = S × 0,382 e L = 81%; destaque = H − 135,5° e L = 95%; escuro = L × 0,382; complementar = H + 180°.</p>
-  </section>
-
 </main>
 <footer>ChromaTools · Ferramenta de seleção e harmonia de cores · Desenvolvida pela Sankingg Company</footer>
 
@@ -330,7 +294,7 @@ header{position:relative}
     <div>
       <h2>Notificações</h2>
       <p>Novidades e melhorias do ChromaTools</p>
-      <span class="updates-version">Versão 1.3.0</span>
+      <span class="updates-version">Versão 1.2.0</span>
     </div>
     <button class="updates-close" id="updatesClose" type="button" aria-label="Fechar notificações">×</button>
   </div>
@@ -348,11 +312,6 @@ header{position:relative}
       <div class="update-meta"><span>↻ Nova harmonia <b>NOVO</b></span><time datetime="2026-11-23">23/11/2026</time></div>
       <h3>Harmonia Tetrádica Complementar adicionada — versão 1.2.0</h3>
       <p>Nova opção de harmonia com quatro cores organizadas em duas duplas complementares, formando uma combinação retangular na roda cromática.</p>
-    </article>
-    <article class="update-item" data-update-category="updates">
-      <div class="update-meta"><span>↻ Novo gerador <b>NOVO</b></span><time datetime="2026-12-11">11/12/2026</time></div>
-      <h3>Gerador de paleta personalizada — versão 1.3.0</h3>
-      <p>Gere cinco cores a partir de uma cor principal, edite os códigos HEX e copie a paleta completa ou suas variáveis CSS.</p>
     </article>
   </div>
   <div class="updates-panel-foot">
@@ -620,82 +579,6 @@ updateUI();
   });
   selectFilter('all');
   updateCount();
-})();
-</script>
-
-
-<script>
-(() => {
-  'use strict';
-  const picker=document.getElementById('customPalettePicker');
-  const grid=document.getElementById('customPaletteGrid');
-  const randomBtn=document.getElementById('customPaletteRandom');
-  const copyAll=document.getElementById('customPaletteCopyAll');
-  const copyCss=document.getElementById('customPaletteCopyCss');
-  if(!picker||!grid)return;
-  let colors=[];
-  const clamp=(v,min=0,max=100)=>Math.min(max,Math.max(min,v));
-  const norm=h=>((h%360)+360)%360;
-  function hexToRgb(hex){
-    const m=/^#?([0-9a-f]{6})$/i.exec(hex);
-    if(!m)return null;
-    const n=parseInt(m[1],16);
-    return {r:n>>16,g:(n>>8)&255,b:n&255};
-  }
-  function rgbToHsl({r,g,b}){
-    r/=255;g/=255;b/=255;
-    const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
-    let h=0,s=0,l=(max+min)/2;
-    if(d){
-      s=d/(1-Math.abs(2*l-1));
-      switch(max){case r:h=60*(((g-b)/d)%6);break;case g:h=60*((b-r)/d+2);break;default:h=60*((r-g)/d+4);}
-    }
-    return {h:norm(h),s:s*100,l:l*100};
-  }
-  function hslToHex(h,s,l){
-    h=norm(h);s=clamp(s)/100;l=clamp(l)/100;
-    const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
-    let rgb;
-    if(h<60)rgb=[c,x,0];else if(h<120)rgb=[x,c,0];else if(h<180)rgb=[0,c,x];else if(h<240)rgb=[0,x,c];else if(h<300)rgb=[x,0,c];else rgb=[c,0,x];
-    return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase();
-  }
-  const names=['Principal','Mais claro','Destaque','Escuro','Complementar'];
-  function build(hex){
-    const rgb=hexToRgb(hex);if(!rgb)return;
-    const {h,s,l}=rgbToHsl(rgb);
-    colors=[
-      hslToHex(h,s,l),
-      hslToHex(h,s*0.382,81),
-      hslToHex(h-135.5,s,95),
-      hslToHex(h,s,l*0.382),
-      hslToHex(h+180,s,l)
-    ];
-    render();
-  }
-  function render(){
-    grid.innerHTML=colors.map((hex,i)=>'<article class="custom-palette-card"><div class="custom-palette-swatch" style="background:'+hex+'"></div><div class="custom-palette-card-body"><h3>'+names[i]+'</h3><input class="custom-palette-hex" data-palette-index="'+i+'" value="'+hex+'" aria-label="Código HEX '+names[i]+'"><div class="custom-palette-card-actions"><button type="button" data-copy-index="'+i+'">Copiar HEX</button></div></div></article>').join('');
-  }
-  async function copy(text){
-    try{await navigator.clipboard.writeText(text);const toast=document.getElementById('toast');if(toast){toast.textContent='Copiado com sucesso!';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);}}
-    catch(e){const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();}
-  }
-  picker.addEventListener('input',()=>build(picker.value));
-  grid.addEventListener('change',e=>{
-    const input=e.target.closest('[data-palette-index]');if(!input)return;
-    const hex=input.value.trim().startsWith('#')?input.value.trim():'#'+input.value.trim();
-    if(!hexToRgb(hex)){input.value=colors[Number(input.dataset.paletteIndex)];return;}
-    picker.value=hex;build(hex);
-  });
-  grid.addEventListener('click',e=>{
-    const btn=e.target.closest('[data-copy-index]');if(btn)copy(colors[Number(btn.dataset.copyIndex)]);
-  });
-  randomBtn.addEventListener('click',()=>{
-    const hex=hslToHex(Math.random()*360,55+Math.random()*40,38+Math.random()*24);
-    picker.value=hex;build(hex);
-  });
-  copyAll.addEventListener('click',()=>copy(colors.join('\n')));
-  copyCss.addEventListener('click',()=>copy(':root {\n'+colors.map((v,i)=>'  --palette-'+['primary','light','highlight','dark','complementary'][i]+': '+v+';').join('\n')+'\n}'));
-  build(picker.value);
 })();
 </script>
 
